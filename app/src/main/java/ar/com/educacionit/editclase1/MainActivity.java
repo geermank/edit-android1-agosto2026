@@ -17,14 +17,22 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.DividerItemDecoration;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import ar.com.educacionit.editclase1.data.UserPreferences;
 
-public class MainActivity extends AppCompatActivity implements View.OnClickListener {
+public class MainActivity extends AppCompatActivity implements View.OnClickListener,
+        BookListAdapter.OnBookClickListener {
 
     private RecyclerView rvBooklist;
     private UserPreferences userPreferences;
+
+    private List<Book> bookList;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,7 +52,18 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             getSupportActionBar().setTitle("Inicio");
         }
 
+        bookList = new ArrayList<>();
+        populateBookList();
+
         rvBooklist = findViewById(R.id.main_rv_booklist);
+
+        LinearLayoutManager linearLayoutManager = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
+        rvBooklist.setLayoutManager(linearLayoutManager);
+
+        BookListAdapter adapter = new BookListAdapter(bookList, this);
+        rvBooklist.setAdapter(adapter);
+
+        rvBooklist.addItemDecoration(new DividerItemDecoration(this, linearLayoutManager.getOrientation()));
 
         Intent intent = getIntent();
         String email = intent.getStringExtra(LoginConstants.EMAIL_KEY);
@@ -91,5 +110,16 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
     private void navigateToProfileScreen() {
         startActivity(new Intent(this, ProfileActivity.class));
+    }
+
+    private void populateBookList() {
+        for (int i = 0; i < 25; i++) {
+            bookList.add(new Book("Título: " + i, "Autor: " + i));
+        }
+    }
+
+    @Override
+    public void onBookClicked(Book book) {
+        Toast.makeText(this, book.getTitle(), Toast.LENGTH_SHORT).show();
     }
 }
