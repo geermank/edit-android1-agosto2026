@@ -1,15 +1,35 @@
+# Android Studio / IntelliJ IDEA
+.idea/
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+*.ipr
+*.iws
+
+# Gradle build output and local state
+.gradle/
+**/build/
+
+# Local Android SDK configuration
 local.properties
+
+# Native build output
+.externalNativeBuild/
+.cxx/
+
+# Android Studio output
+captures/
+
+# Signing credentials and private keys
+keystore.properties
+key.properties
+*.jks
+*.keystore
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+*~
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db

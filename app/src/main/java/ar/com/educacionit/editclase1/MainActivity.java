@@ -1,6 +1,7 @@
 package ar.com.educacionit.editclase1;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -16,8 +17,14 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.RecyclerView;
+
+import ar.com.educacionit.editclase1.data.UserPreferences;
 
 public class MainActivity extends AppCompatActivity implements View.OnClickListener {
+
+    private RecyclerView rvBooklist;
+    private UserPreferences userPreferences;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,12 +44,13 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             getSupportActionBar().setTitle("Inicio");
         }
 
-        Button btnSayHi = findViewById(R.id.btn_say_hi);
-        btnSayHi.setOnClickListener(this);
+        rvBooklist = findViewById(R.id.main_rv_booklist);
 
         Intent intent = getIntent();
         String email = intent.getStringExtra(LoginConstants.EMAIL_KEY);
         Toast.makeText(this, email, Toast.LENGTH_SHORT).show();
+
+        userPreferences = new UserPreferences(this);
     }
 
     @Override
@@ -61,7 +69,24 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         if (item.getItemId() == R.id.menu_main_profile) {
             navigateToProfileScreen();
         }
+        if (item.getItemId() == R.id.menu_main_logout) {
+            logout(); // Claude - Codex
+        }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void logout() {
+        clearUserData();
+        navigateToLoginScreen();
+    }
+
+    private void clearUserData() {
+        userPreferences.deleteUser();
+    }
+
+    private void navigateToLoginScreen() {
+        startActivity(new Intent(this, LoginActivity.class));
+        finish();
     }
 
     private void navigateToProfileScreen() {
