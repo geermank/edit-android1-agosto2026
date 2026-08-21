@@ -1,12 +1,10 @@
 package ar.com.educacionit.editclase1;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -27,12 +25,13 @@ import java.util.List;
 import ar.com.educacionit.editclase1.data.UserPreferences;
 
 public class MainActivity extends AppCompatActivity implements View.OnClickListener,
-        BookListAdapter.OnBookClickListener {
+        BookListAdapter.OnBookListener {
 
     private RecyclerView rvBooklist;
-    private UserPreferences userPreferences;
-
+    private BookListAdapter bookListAdapter;
     private List<Book> bookList;
+
+    private UserPreferences userPreferences;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,8 +59,8 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         LinearLayoutManager linearLayoutManager = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
         rvBooklist.setLayoutManager(linearLayoutManager);
 
-        BookListAdapter adapter = new BookListAdapter(bookList, this);
-        rvBooklist.setAdapter(adapter);
+        bookListAdapter = new BookListAdapter(bookList, this);
+        rvBooklist.setAdapter(bookListAdapter);
 
         rvBooklist.addItemDecoration(new DividerItemDecoration(this, linearLayoutManager.getOrientation()));
 
@@ -85,6 +84,13 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.menu_main_create_book) {
+            Book book = new Book("Drácula", "Bram Stoker");
+            int indexOfBook = bookListAdapter.addBook(book);
+            if (indexOfBook >= 0) {
+                rvBooklist.smoothScrollToPosition(indexOfBook);
+            }
+        }
         if (item.getItemId() == R.id.menu_main_profile) {
             navigateToProfileScreen();
         }
@@ -114,12 +120,23 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
     private void populateBookList() {
         for (int i = 0; i < 25; i++) {
-            bookList.add(new Book("Título: " + i, "Autor: " + i));
+            boolean favorite = i % 2 == 0;
+            bookList.add(new Book("Título: " + i, "Autor: " + i, favorite));
         }
     }
 
     @Override
     public void onBookClicked(Book book) {
         Toast.makeText(this, book.getTitle(), Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onBookDelete(Book book) {
+        bookListAdapter.deleteBook(book);
+    }
+
+    @Override
+    public void onBookFiltered(BookListAdapter.Filter filter) {
+        bookListAdapter.filter(filter);
     }
 }
