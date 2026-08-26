@@ -47,8 +47,10 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                 public void onActivityResult(ActivityResult result) {
                     if(result.getResultCode() == RESULT_OK) {
                         Intent intent = result.getData();
-                        String title = intent.getStringExtra("book_title");
-                        Toast.makeText(MainActivity.this, "Agregaste " + title + " a tu colección!", Toast.LENGTH_SHORT).show();
+                        if (intent != null) {
+                            String title = intent.getStringExtra("book_title");
+                            Toast.makeText(MainActivity.this, "Agregaste " + title + " a tu colección!", Toast.LENGTH_SHORT).show();
+                        }
                     } else {
                         Toast.makeText(MainActivity.this, "No agregaste ningún libro!", Toast.LENGTH_SHORT).show();
                     }

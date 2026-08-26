@@ -1,5 +1,6 @@
 package ar.com.educacionit.editclase1;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -61,6 +62,10 @@ public class AddBookActivity extends AppCompatActivity {
 
         Book b = new Book(bookTitle, bookAuthor, isMarkedAsFavorite);
         store.addBook(b);
+
+        Intent resultData = new Intent();
+        resultData.putExtra("book_title", bookTitle);
+        setResult(RESULT_OK, resultData);
 
         finish();
     }
