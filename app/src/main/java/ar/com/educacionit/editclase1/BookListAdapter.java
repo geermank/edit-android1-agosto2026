@@ -60,6 +60,14 @@ public class BookListAdapter extends RecyclerView.Adapter<BookListAdapter.MainLi
         return -1;
     }
 
+    public void replaceBooks(List<Book> books) {
+        backupList.clear();
+        bookList.clear();
+        backupList.addAll(books);
+        bookList.addAll(books);
+        notifyDataSetChanged();
+    }
+
     private Filter appliedFilter = Filter.NONE;
 
     public void filter(Filter filter) {
@@ -114,13 +122,13 @@ public class BookListAdapter extends RecyclerView.Adapter<BookListAdapter.MainLi
             holder.bind(null, listener);
         }
         if (holder instanceof BookViewHolder) {
-            holder.bind(bookList.get(position), listener);
+            holder.bind(bookList.get(position - 1), listener);
         }
     }
 
     @Override
     public int getItemCount() {
-        return bookList.size();
+        return bookList.size() + 1;
     }
 
     public abstract static class MainListViewHolder extends RecyclerView.ViewHolder {
