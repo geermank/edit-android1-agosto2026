@@ -8,6 +8,10 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,6 +26,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import java.util.List;
 
+import ar.com.educacionit.editclase1.data.BooksDataStore;
 import ar.com.educacionit.editclase1.data.UserPreferences;
 
 public class MainActivity extends AppCompatActivity implements View.OnClickListener,
@@ -32,6 +37,24 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     private List<Book> bookList;
 
     private UserPreferences userPreferences;
+
+    private BooksDataStore store;
+
+    private ActivityResultLauncher<Intent> addBookLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            new ActivityResultCallback<ActivityResult>() {
+                @Override
+                public void onActivityResult(ActivityResult result) {
+                    if(result.getResultCode() == RESULT_OK) {
+                        Intent intent = result.getData();
+                        String title = intent.getStringExtra("book_title");
+                        Toast.makeText(MainActivity.this, "Agregaste " + title + " a tu colección!", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(MainActivity.this, "No agregaste ningún libro!", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            }
+    );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,8 +74,10 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             getSupportActionBar().setTitle("Inicio");
         }
 
+        store = BooksDataStore.getInstance();
+
         bookList = new ArrayList<>();
-        populateBookList();
+        //populateBookList();
 
         rvBooklist = findViewById(R.id.main_rv_booklist);
 
@@ -72,6 +97,12 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        bookListAdapter.replaceBooks(store.getBooks());
+    }
+
+    @Override
     public void onClick(View view) {
         Toast.makeText(this, "Hola!", Toast.LENGTH_SHORT).show();
     }
@@ -85,11 +116,14 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.menu_main_create_book) {
-            Book book = new Book("Drácula", "Bram Stoker");
-            int indexOfBook = bookListAdapter.addBook(book);
-            if (indexOfBook >= 0) {
-                rvBooklist.smoothScrollToPosition(indexOfBook);
-            }
+//            Book book = new Book("Drácula", "Bram Stoker");
+//            int indexOfBook = bookListAdapter.addBook(book);
+//            if (indexOfBook >= 0) {
+//                rvBooklist.smoothScrollToPosition(indexOfBook);
+//            }
+//            startActivity(new Intent(this, AddBookActivity.class));
+
+            addBookLauncher.launch(new Intent(this, AddBookActivity.class));
         }
         if (item.getItemId() == R.id.menu_main_profile) {
             navigateToProfileScreen();
@@ -119,10 +153,11 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     }
 
     private void populateBookList() {
-        for (int i = 0; i < 25; i++) {
-            boolean favorite = i % 2 == 0;
-            bookList.add(new Book("Título: " + i, "Autor: " + i, favorite));
-        }
+//        for (int i = 0; i < 25; i++) {
+//            boolean favorite = i % 2 == 0;
+//            bookList.add(new Book("Título: " + i, "Autor: " + i, favorite));
+//        }
+        bookList.addAll(store.getBooks());
     }
 
     @Override
